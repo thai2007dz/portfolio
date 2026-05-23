@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Portfolio | Trần Duy Thái - UET</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* === QUANTUM CYBERPUNK VARIABLES (DARK MODE) === */
+        :root[data-theme="dark"] {
+            --bg-base: #020617;
+            --glass-bg: rgba(15, 23, 42, 0.45);
+            --glass-border: rgba(56, 189, 248, 0.15);
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --text-highlight: #ffffff;
+            --primary: #0ea5e9; /* Cyan UET */
+            --primary-glow: rgba(14, 165, 233, 0.6);
+            --accent: #8b5cf6; /* Cyber Purple */
+            --success: #10b981; /* Matrix Green */
+            --sidebar-width: 340px;
+            --card-shadow: 0 10px 30px -15px rgba(0,0,0,0.5);
+        }
+
+        /* === CLEAN TECH VARIABLES (LIGHT MODE) === */
+        :root[data-theme="light"] {
+            --bg-base: #f1f5f9;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(15, 23, 42, 0.1);
+            --text-main: #0f172a;
+            --text-sub: #475569;
+            --text-highlight: #1e293b;
+            --primary: #2563eb; /* Royal Blue */
+            --primary-glow: rgba(37, 99, 235, 0.3);
+            --accent: #6d28d9; 
+            --success: #059669; 
+            --sidebar-width: 340px;
+            --card-shadow: 0 10px 30px -15px rgba(0,0,0,0.1);
+        }
+
+        /* === GLOBAL & CUSTOM CURSOR === */
+        * { box-sizing: border-box; margin: 0; padding: 0; cursor: none; }
+        body { 
+            font-family: 'Outfit', sans-serif; 
+            background-color: var(--bg-base); 
+            color: var(--text-main); 
+            line-height: 1.7; 
+            overflow-x: hidden;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        /* Custom Cursor Elements */
+        .cursor-dot { width: 8px; height: 8px; background-color: var(--primary); border-radius: 50%; position: fixed; top: 0; left: 0; transform: translate(-50%, -50%); z-index: 9999; pointer-events: none; transition: width 0.2s, height 0.2s, background-color 0.2s; box-shadow: 0 0 10px var(--primary-glow); }
+        .cursor-outline { width: 40px; height: 40px; border: 1px solid var(--primary-glow); border-radius: 50%; position: fixed; top: 0; left: 0; transform: translate(-50%, -50%); z-index: 9998; pointer-events: none; transition: width 0.15s, height 0.15s, border-color 0.15s; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-base); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+        
+        /* === BACKGROUND: CYBER GRID & ORBS === */
+        .cyber-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; overflow: hidden; background-image: radial-gradient(var(--glass-border) 1px, transparent 1px); background-size: 40px 40px; transition: background-image 0.5s ease; }
+        .orb { position: absolute; filter: blur(150px); opacity: 0.25; animation: floatOrb 25s infinite linear; border-radius: 50%; }
+        .orb-1 { width: 600px; height: 600px; background: var(--primary); top: -20%; left: -10%; }
+        .orb-2 { width: 500px; height: 500px; background: var(--accent); bottom: -10%; right: -5%; animation-direction: reverse; }
+        @keyframes floatOrb { 0% { transform: rotate(0deg) translate(100px) rotate(0deg); } 100% { transform: rotate(360deg) translate(100px) rotate(-360deg); } }
+
+        .layout-container { display: flex; min-height: 100vh; }
+
+        /* === ADVANCED GLASSMORPHISM SIDEBAR === */
+        aside {
+            width: var(--sidebar-width); height: 100vh; position: fixed;
+            background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border); padding: 2.5rem 1.8rem;
+            display: flex; flex-direction: column; z-index: 100; box-shadow: 5px 0 30px rgba(0,0,0,0.05);
+            transition: background 0.5s ease, border-color 0.5s ease;
+        }
+        
+        .user-profile { text-align: center; margin-bottom: 1.5rem; position: relative; }
+        .avatar-box { 
+            width: 120px; height: 120px; border-radius: 30%; margin: 0 auto 1.2rem;
+            background: conic-gradient(from 0deg, var(--primary), var(--accent), var(--primary)); 
+            padding: 3px; box-shadow: 0 0 25px var(--primary-glow); transition: all 0.5s ease;
+            animation: spinGradient 4s linear infinite;
+        }
+        @keyframes spinGradient { 100% { transform: rotate(360deg); } }
+        .avatar-inner { width: 100%; height: 100%; border-radius: 28%; background-color: var(--bg-base); overflow: hidden; animation: reverseSpin 4s linear infinite; }
+        @keyframes reverseSpin { 100% { transform: rotate(-360deg); } }
+        .avatar-inner img { width: 100%; height: 100%; object-fit: cover; transition: filter 0.3s; }
+        .avatar-box:hover .avatar-inner img { filter: contrast(1.2) saturate(1.2); }
+        
+        .user-profile h2 { font-size: 1.6rem; font-weight: 800; color: var(--text-highlight); letter-spacing: 1px; transition: color 0.5s; }
+        .uet-tag { display: inline-block; background: rgba(14, 165, 233, 0.1); color: var(--primary); padding: 0.3rem 1rem; border-radius: 4px; font-size: 0.75rem; font-family: 'Fira Code', monospace; border: 1px solid var(--primary-glow); margin-top: 0.5rem; text-transform: uppercase; letter-spacing: 2px; }
+        .student-details { margin-top: 1.2rem; font-size: 0.85rem; color: var(--text-sub); display: flex; flex-direction: column; gap: 0.4rem; font-family: 'Fira Code', monospace; }
+        .student-details span { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--glass-border); padding-bottom: 0.2rem; }
+
+        /* Social Cyber Buttons */
+        .social-container { display: flex; justify-content: center; gap: 1.2rem; margin: 1.5rem 0; }
+        .social-btn { 
+            width: 45px; height: 45px; border-radius: 12px; background: rgba(128,128,128,0.05); 
+            border: 1px solid var(--glass-border); color: var(--text-sub); display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden;
+        }
+        .social-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); transition: 0.4s; }
+        .social-btn:hover::before { left: 100%; }
+        .social-btn.fb:hover { color: #fff; background: #1877f2; border-color: #1877f2; box-shadow: 0 0 20px rgba(24, 119, 242, 0.6); transform: translateY(-3px); }
+        .social-btn.gh:hover { color: #fff; background: #333; border-color: #333; box-shadow: 0 0 20px rgba(0, 0, 0, 0.4); transform: translateY(-3px); }
+        [data-theme="light"] .social-btn.gh:hover { color: #fff; background: #000; }
+
+        /* Navigation Tech Menu */
+        .nav-menu { list-style: none; flex-grow: 1; overflow-y: auto; padding-right: 5px; margin-bottom: 1rem; }
+        .nav-link { 
+            display: flex; align-items: center; padding: 0.8rem 1.2rem; margin-bottom: 0.5rem;
+            color: var(--text-sub); border-radius: 8px; font-weight: 600; font-size: 0.95rem; 
+            transition: all 0.3s ease; position: relative; border-left: 3px solid transparent;
+        }
+        .nav-link i { margin-right: 1.2rem; font-size: 1.1rem; opacity: 0.7; transition: 0.3s; width: 20px; text-align: center; }
+        .nav-link:hover { color: var(--text-highlight); background: var(--primary-glow); padding-left: 1.8rem; }
+        .nav-link:hover i { opacity: 1; color: var(--primary); transform: scale(1.2); }
+        .nav-link.active { color: var(--text-highlight); background: linear-gradient(90deg, var(--primary-glow) 0%, transparent 100%); border-left: 3px solid var(--primary); font-weight: 800; }
+        .nav-link.active i { color: var(--primary); opacity: 1; }
+
+        /* Theme Toggle Button */
+        .sidebar-ctrl { border-top: 1px solid var(--glass-border); padding-top: 1.2rem; }
+        .btn-theme { width: 100%; background: transparent; border: 1px solid var(--glass-border); color: var(--text-main); padding: 0.8rem; border-radius: 12px; font-family: 'Fira Code', monospace; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 0.8rem; transition: all 0.3s; }
+        .btn-theme:hover { background: var(--primary-glow); border-color: var(--primary); color: var(--text-highlight); }
+
+        /* === MAIN CONTENT === */
+        main { margin-left: var(--sidebar-width); flex-grow: 1; padding: 2.5rem 5rem; max-width: 1500px; width: calc(100% - var(--sidebar-width)); }
+        
+        .header-meta { background: var(--glass-bg); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); padding: 1.2rem 2.5rem; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem; box-shadow: var(--card-shadow); transition: all 0.5s ease; }
+        .terminal-text { font-family: 'Fira Code', monospace; color: var(--success); font-size: 0.95rem; display: flex; align-items: center; gap: 10px; font-weight: 600;}
+        .terminal-text::before { content: '>'; color: var(--primary); font-weight: bold; animation: blink 1s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        .page-section { display: none; opacity: 0; }
+        .page-section.active { display: block; animation: quantumEntry 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes quantumEntry { 0% { opacity: 0; transform: translateY(30px) scale(0.98); filter: blur(10px); } 100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+
+        /* Glitch Title Effect */
+        h1.glitch { font-size: 3.2rem; font-weight: 800; margin-bottom: 2rem; position: relative; color: var(--text-highlight); display: inline-block; text-transform: uppercase; letter-spacing: -1px; transition: color 0.5s; }
+        h1.glitch::before, h1.glitch::after { content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-base); transition: background 0.5s; }
+        h1.glitch::before { left: 2px; text-shadow: -2px 0 red; clip: rect(24px, 550px, 90px, 0); animation: glitch-anim 3s infinite linear alternate-reverse; }
+        h1.glitch::after { left: -2px; text-shadow: -2px 0 var(--primary); clip: rect(85px, 550px, 140px, 0); animation: glitch-anim 2.5s infinite linear alternate-reverse; }
+        @keyframes glitch-anim { 0% { clip: rect(10px, 9999px, 44px, 0); } 20% { clip: rect(80px, 9999px, 12px, 0); } 40% { clip: rect(33px, 9999px, 90px, 0); } 60% { clip: rect(90px, 9999px, 20px, 0); } 80% { clip: rect(20px, 9999px, 80px, 0); } 100% { clip: rect(60px, 9999px, 30px, 0); } }
+        
+        /* Quantum Cards */
+        .card-pro { 
+            background: var(--glass-bg); backdrop-filter: blur(15px); border: 1px solid var(--glass-border); border-radius: 16px; 
+            padding: 2.5rem; margin-bottom: 2rem; position: relative; overflow: hidden;
+            box-shadow: var(--card-shadow); opacity: 0; transform: translateY(40px);
+            transition: all 0.5s ease;
+        }
+        .card-pro.reveal { opacity: 1; transform: translateY(0); transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .card-pro::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 2px solid transparent; border-radius: 16px; transition: 0.5s; pointer-events: none; }
+        .card-pro:hover::before { border-color: var(--primary-glow); box-shadow: inset 0 0 20px var(--primary-glow); }
+
+        h3 { font-size: 1.4rem; font-weight: 700; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 1rem; color: var(--text-highlight); transition: color 0.5s; }
+        h3 i { color: var(--primary); text-shadow: 0 0 10px var(--primary-glow); font-size: 1.5rem; }
+        p { color: var(--text-main); margin-bottom: 1.2rem; font-size: 1.05rem; text-align: justify; line-height: 1.8; }
+        strong { color: var(--primary); font-weight: 700; }
+        
+        .rubric-bullet { margin-bottom: 1rem; padding-left: 1.5rem; position: relative; color: var(--text-main); }
+        .rubric-bullet::before { content: '▹'; position: absolute; left: 0; color: var(--accent); font-weight: bold; font-size: 1.2rem; }
+
+        /* Skill Bar */
+        .skill-box { margin: 1.5rem 0; }
+        .skill-name { font-family: 'Fira Code'; font-size: 0.85rem; color: var(--text-sub); margin-bottom: 0.4rem; display: flex; justify-content: space-between; font-weight: 600;}
+        .skill-bar { width: 100%; height: 6px; background: var(--glass-border); border-radius: 10px; overflow: hidden; }
+        .skill-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); width: 0; transition: width 1.5s ease-out; box-shadow: 0 0 10px var(--primary); }
+
+        /* Evidence Rendering Box */
+        .evidence-box { background: rgba(128,128,128,0.05); border: 1px dashed var(--glass-border); border-radius: 12px; padding: 1rem; margin: 1.5rem 0; text-align: center; position: relative; }
+        .evidence-box::before { content: '[RENDER_VIEW_PORT]'; position: absolute; top: -10px; left: 20px; background: var(--bg-base); padding: 0 10px; font-family: 'Fira Code'; font-size: 0.75rem; color: var(--success); font-weight: bold; transition: background 0.5s;}
+        .evidence-box img { max-width: 100%; border-radius: 8px; border: 1px solid var(--glass-border); transition: transform 0.4s ease; }
+        .evidence-box img:hover { transform: scale(1.02); border-color: var(--primary); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        
+        /* Action Button */
+        .btn-download { 
+            display: inline-flex; align-items: center; gap: 0.8rem; text-decoration: none; padding: 0.8rem 1.8rem; border-radius: 8px; font-weight: 700; font-family: 'Fira Code'; font-size: 0.9rem; margin-top: 1rem; color: #fff;
+            background: linear-gradient(135deg, #2563eb, #1e40af); box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4); transition: all 0.3s; border: none;
+        }
+        .btn-download:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(37, 99, 235, 0.6); filter: brightness(1.2); }
+
+        .code-display { font-family: 'Fira Code', monospace; background: #050b14; border: 1px solid var(--glass-border); color: #38bdf8; padding: 1.5rem; border-radius: 8px; font-size: 0.9rem; white-space: pre-wrap; margin: 1.5rem 0; position: relative; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); }
+        .code-display::after { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--primary); box-shadow: 0 0 10px var(--primary); }
+        [data-theme="light"] .code-display { background: #1e293b; color: #38bdf8; } 
+
+        .tree-structure { font-family: 'Fira Code', monospace; font-size: 0.95rem; margin: 1.5rem 0; padding: 1.5rem; background: rgba(128,128,128,0.05); border-radius: 8px; border: 1px solid var(--glass-border); font-weight: 500;}
+        .tree-line { display: flex; align-items: center; gap: 0.8rem; padding: 0.3rem 0; color: var(--text-main); }
+
+        @media (max-width: 1024px) {
+            aside { transform: translateX(-100%); }
+            main { margin-left: 0; width: 100%; padding: 2rem 1.5rem; }
+            * { cursor: auto !important; } .cursor-dot, .cursor-outline { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-outline" id="cursor-outline"></div>
+
+    <div class="cyber-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <div class="layout-container">
+        <aside>
+            <div class="user-profile">
+                <div class="avatar-box hover-target">
+                    <div class="avatar-inner">
+                        <img src="assets/images/avatar.jpg" alt="Trần Duy Thái UET">
+                    </div>
+                </div>
+                <h2>Trần Duy Thái</h2>
+                <div class="uet-tag">UET - VNU HANOI</div>
+                
+                <div class="student-details">
+                    <span>ID <b>25020390</b></span>
+                    <span>Class <b>K70I-IT2</b></span>
+                    <span>Major <b>IT Engineering</b></span>
+                </div>
+            </div>
+
+            <div class="social-container">
+                <a href="https://www.facebook.com/share/1D7iVQr8bE/?mibextid=wwXIfr" target="_blank" class="social-btn fb hover-target" title="Connect Facebook">
+                    <i class="fa-brands fa-facebook-f"></i>
+                </a>
+                <a href="https://github.com/thai2007dz" target="_blank" class="social-btn gh hover-target" title="View GitHub">
+                    <i class="fa-brands fa-github"></i>
+                </a>
+            </div>
+
+            <ul class="nav-menu">
+                <li><a href="#" class="nav-link active hover-target" onclick="routeTo('intro')"><i class="fa-solid fa-power-off"></i> 00_Initialize</a></li>
+                <li><a href="#" class="nav-link hover-target" onclick="routeTo('b1')"><i class="fa-solid fa-folder-tree"></i> 01_File_System</a></li>
+                <li><a href="#" class="nav-link hover-target" onclick="routeTo('b2')"><i class="fa-solid fa-magnifying-glass-chart"></i> 02_Search_Engine</a></li>
+                <li><a href="#" class="nav-link hover-target" onclick="routeTo('b3')"><i class="fa-solid fa-terminal"></i> 03_Prompt_Eng</a></li>
+                <li><a href="#" class="nav-link hover-target" onclick="routeTo('b4')"><i class="fa-solid fa-cloud-arrow-up"></i> 04_Cloud_Collab</a></li>
+                <li><a href="#" class="nav-link hover-target" onclick="routeTo('b5')"><i class="fa-solid fa-wand-magic-sparkles"></i> 05_AI_Creative</a></li>
+                <li><a href="#" class="nav-link hover-target" onclick="routeTo('b6')"><i class="fa-solid fa-shield-halved"></i> 06_Cyber_Ethics</a></li>
+                <li><a href="#" class="nav-link hover-target" onclick="routeTo('summary')"><i class="fa-solid fa-flag-checkered"></i> 99_Compilation</a></li>
+            </ul>
+
+            <div class="sidebar-ctrl">
+                <button class="btn-theme hover-target" onclick="switchTheme()">
+                    <i class="fa-solid fa-sun" id="t-icon"></i> <span id="t-text">Light Mode</span>
+                </button>
+            </div>
+        </aside>
+
+        <main>
+            <div class="header-meta">
+                <div class="terminal-text">sys.compile(student="Tran_Duy_Thai", aim="GPA_10_Level_4");</div>
+                <div style="font-size: 0.85rem; color: var(--text-sub); font-family: 'Fira Code'; font-weight: 600;">Học kỳ II | Lớp  IT-2</div>
+            </div>
+
+            <section id="intro" class="page-section active">
+                <h1 class="glitch" data-text="Hồ Sơ Năng Lực Số">Hồ Sơ Năng Lực Số</h1>
+                
+                <div class="card-pro scroll-reveal">
+                    <h3><i class="fa-solid fa-microchip"></i> Khởi tạo Hệ thống (Initialization)</h3>
+                    <div class="rubric-bullet"><strong>Họ và tên:</strong> Trần Duy Thái</div>
+                    <div class="rubric-bullet"><strong>Ngành học:</strong> Công nghệ Thông tin - Trường ĐH Công nghệ (UET)</div>
+                    <div class="rubric-bullet"><strong>Sở thích:</strong> Nghiên cứu kiến trúc hệ thống (System Design), lập trình Front-end UI/UX, và khám phá sức mạnh của các mô hình ngôn ngữ lớn (Open-source LLMs).</div>
+                    
+                    <p style="margin-top: 1.5rem;"><strong>Mục tiêu học tập & Định hướng:</strong> Trở thành một Kỹ sư phần mềm toàn diện (Full-stack Software Engineer). Không chỉ dừng lại ở việc viết mã lệnh (code) đơn thuần, em định hướng bản thân phải thấu hiểu bản chất của dữ liệu và biết cách ứng dụng Trí tuệ nhân tạo để tự động hóa, tối ưu hóa các bài toán kỹ thuật phức tạp trong tương lai.</p>
+                    
+                    <p><strong>Mục tiêu của Portfolio này:</strong> Sản phẩm được thiết kế nhằm hệ thống hóa và trình bày trực quan toàn bộ các kỹ năng số đã gặt hái được từ môn học "Nhập môn Công nghệ số và AI". Không chỉ là một báo cáo tĩnh, Portfolio này được em lập trình như một Web Application thực thụ, phục vụ mục đích lưu trữ lâu dài và là minh chứng năng lực (showcase) gửi đến các nhà tuyển dụng IT trong tương lai.</p>
+                </div>
+
+                <div class="card-pro scroll-reveal">
+                    <h3><i class="fa-solid fa-chart-simple"></i> Chỉ số Năng lực Số hóa (Skill Matrix)</h3>
+                    <div class="skill-box">
+                        <div class="skill-name"><span>Quản trị kiến trúc dữ liệu (File Management)</span><span>100%</span></div>
+                        <div class="skill-bar"><div class="skill-fill" data-width="100%"></div></div>
+                    </div>
+                    <div class="skill-box">
+                        <div class="skill-name"><span>Truy vấn học thuật cấp cao (Advanced Search Engine)</span><span>95%</span></div>
+                        <div class="skill-bar"><div class="skill-fill" data-width="95%"></div></div>
+                    </div>
+                    <div class="skill-box">
+                        <div class="skill-name"><span>Kỹ nghệ câu lệnh AI (Prompt Engineering)</span><span>98%</span></div>
+                        <div class="skill-bar"><div class="skill-fill" data-width="98%"></div></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="b1" class="page-section">
+                <h1 class="glitch" data-text="01. File System">01. File System</h1>
+                <div class="card-pro scroll-reveal">
+                    <h3><i class="fa-solid fa-database"></i> Thao tác Cơ bản với Tệp tin & Thư mục</h3>
+                    
+                    <div class="rubric-bullet"><strong>Mục tiêu bài tập:</strong> Xây dựng hệ thống lưu trữ dữ liệu khoa học, tối ưu hóa tốc độ truy xuất tài liệu và phòng tránh lỗi hệ thống khi triển khai mã nguồn lên máy chủ.</div>
+                    
+                    <div class="rubric-bullet"><strong>Tóm tắt quá trình thực hiện:</strong> Em đã cấu trúc cây thư mục theo nguyên tắc phân tầng (Tree Hierarchy). Toàn bộ file bài tập được đổi tên theo chuẩn <code>Snake_case</code> (ví dụ: `bai1.docx`). Việc loại bỏ khoảng trắng và tiếng Việt có dấu thể hiện sự hiểu biết sâu sắc về tổ chức dữ liệu - nguyên tắc sống còn để tránh lỗi `Path Not Found` trong lập trình.</div>
+                    
+                    <div class="tree-structure">
+                        <div class="tree-line"><i class="fa-solid fa-folder-open" style="color: #0ea5e9;"></i> root/assets/docs/</div>
+                        <div class="tree-line" style="padding-left: 2rem;"><i class="fa-solid fa-file-word" style="color: #3b82f6;"></i> bai1.docx</div>
+                        <div class="tree-line" style="padding-left: 2rem;"><i class="fa-solid fa-file-word" style="color: #3b82f6;"></i> bai2.docx</div>
+                        <div class="tree-line" style="padding-left: 2rem;"><i class="fa-solid fa-file-word" style="color: #3b82f6;"></i> [...]</div>
+                    </div>
+
+                    <div class="evidence-box">
+                        <img src="assets/images/minh_chung_bai1.jpg" alt="Minh chứng Bài 1">
+                    </div>
+
+                    <a href="assets/docs/bai1.docx" class="btn-download hover-target" download><i class="fa-solid fa-download"></i> Tải Sản phẩm Bài 1 (bai1.docx)</a>
+                </div>
+            </section>
+
+            <section id="b2" class="page-section">
+                <h1 class="glitch" data-text="02. Search Engine">02. Search Engine</h1>
+                <div class="card-pro scroll-reveal">
+                    <h3><i class="fa-solid fa-filter"></i> Tìm kiếm và Đánh giá Thông tin Học thuật</h3>
+                    
+                    <div class="rubric-bullet"><strong>Mục tiêu bài tập:</strong> Nắm vững kỹ năng khai thác cơ sở dữ liệu số, loại bỏ nhiễu thông tin (Noise) và thẩm định tính xác thực của nguồn tài liệu khoa học.</div>
+                    
+                    <div class="rubric-bullet"><strong>Tóm tắt quá trình thực hiện:</strong> Để đạt hiệu quả tối đa, em đã kết hợp linh hoạt <strong>5 toán tử nâng cao</strong> bao gồm: Cụm từ chính xác (<code>""</code>), toán tử logic (<code>AND</code>, <code>OR</code>), và toán tử lọc nội suy (<code>SITE:</code>, <code>FILETYPE:</code>). Sau khi truy xuất, tài liệu được đưa qua bộ lọc CRAAP (Độ mới - Tính liên quan - Thẩm quyền - Tính chính xác) để phân tích sâu sắc độ tin cậy.</div>
+                    
+                    <div class="code-display">"Data Structures" AND "Algorithm Optimization" SITE:.edu OR SITE:.gov FILETYPE:pdf</div>
+
+                    <div class="evidence-box">
+                        <img src="assets/images/minh_chung_bai2.jpg" alt="Minh chứng Bài 2">
+                    </div>
+
+                    <a href="assets/docs/bai2.docx" class="btn-download hover-target" download><i class="fa-solid fa-download"></i> Tải Sản phẩm Bài 2 (bai2.docx)</a>
+                </div>
+            </section>
+
+            <section id="b3" class="page-section">
+                <h1 class="glitch" data-text="03. Prompt Eng">03. Prompt Eng</h1>
+                <div class="card-pro scroll-reveal">
+                    <h3><i class="fa-solid fa-code-compare"></i> Viết Prompt Hiệu quả cho Tác vụ Học tập</h3>
+                    
+                    <div class="rubric-bullet"><strong>Mục tiêu bài tập:</strong> Làm chủ nghệ thuật điều khiển AI (Prompt Engineering) để biến AI thành trợ lý đắc lực, tránh hiện tượng AI bị "ảo giác" (Hallucination) sinh ra thông tin sai lệch.</div>
+                    
+                    <div class="rubric-bullet"><strong>Tóm tắt quá trình thực hiện:</strong> So với Prompt bản năng ban đầu (ngắn gọn, mơ hồ), em đã thiết kế lại một <strong>Prompt nâng cao</strong> dựa trên cấu trúc chuẩn: Định danh vai trò <strong>(Role)</strong> -> Gán ngữ cảnh <strong>(Context)</strong> -> Cung cấp nhiệm vụ <strong>(Task)</strong> -> Thiết lập ràng buộc đầu ra <strong>(Constraint)</strong>. Cơ chế này giúp thu hẹp đáng kể vùng xác suất sinh từ vựng của LLMs, mang lại kết quả logic, chính xác và đúng format học thuật.</div>
+                    
+                    <div class="evidence-box">
+                        <img src="assets/images/minh_chung_bai3.jpg" alt="Minh chứng Bài 3">
+                    </div>
+
+                    <a href="assets/docs/bai3.docx" class="btn-download hover-target" download><i class="fa-solid fa-download"></i> Tải Sản phẩm Bài 3 (bai3.docx)</a>
+                </div>
+            </section>
+
+            <section id="b4" class="page-section">
+                <h1 class="glitch" data-text="04. Cloud Collab">04. Cloud Collab</h1>
+                <div class="card-pro scroll-reveal">
+                    <h3><i class="fa-solid fa-network-wired"></i> Công cụ Hợp tác Trực tuyến Dự án Nhóm</h3>
+                    
+                    <div class="rubric-bullet"><strong>Mục tiêu bài tập:</strong> Tổ chức, vận hành và phối hợp luồng công việc (Workflow) mượt mà giữa các thành viên nhóm thông qua nền tảng làm việc trực tuyến và điện toán đám mây.</div>
+                    
+                    <div class="rubric-bullet"><strong>Tóm tắt quá trình thực hiện:</strong> Thay vì các công cụ truyền thống, nhóm thiết lập một Server <strong>Discord</strong> chuyên biệt đóng vai trò như một "Hub" làm việc trung tâm. Các kênh (Channels) được phân chia rõ ràng (<code>#announcements</code>, <code>#task-tracking</code>, <code>#file-sharing</code>). Tích hợp Discord với nền tảng lưu trữ đám mây (Google Drive) với quy tắc Version Control chặt chẽ: mỗi thành viên làm việc trên file được phân quyền riêng và có quy trình gộp (merge) để loại bỏ hoàn toàn lỗi xung đột (Conflict) dữ liệu.</div>
+                    
+                    <div class="evidence-box">
+                        <img src="assets/images/minh_chung_bai4.jpg" alt="Minh chứng Bài 4">
+                    </div>
+
+                    <a href="assets/docs/bai4.docx" class="btn-download hover-target" download><i class="fa-solid fa-download"></i> Tải Sản phẩm Bài 4 (bai4.docx)</a>
+                </div>
+            </section>
+
+            <section id="b5" class="page-section">
+                <h1 class="glitch" data-text="05. AI Creative">05. AI Creative</h1>
+                <div class="card-pro scroll-reveal">
+                    <h3><i class="fa-solid fa-wand-magic-sparkles"></i> Sử dụng AI Tạo sinh Hỗ trợ Sáng tạo</h3>
+                    
+                    <div class="rubric-bullet"><strong>Mục tiêu bài tập:</strong> Khai phá sức mạnh của AI tạo sinh (Generative AI) đa phương thức (Văn bản, Hình ảnh) để sản xuất một ấn phẩm nội dung số (Infographic) chuyên nghiệp, sáng tạo.</div>
+                    
+                    <div class="rubric-bullet"><strong>Tóm tắt quá trình thực hiện:</strong> Em thiết lập một <strong>AI Pipeline (Quy trình liên hoàn) đa phương thức</strong>: Bước 1 sử dụng ChatGPT để phân tích dữ liệu và lên kịch bản (Outline) -> Bước 2 ứng dụng nền tảng <strong>OpenArt</strong> với các kỹ thuật Prompting hình ảnh nâng cao (như Negative Prompts, Seed control) để khởi tạo các tài nguyên Graphic đồ họa đồng bộ về phong cách nghệ thuật -> Bước 3 sử dụng Canva để lắp ráp Typography, căn chỉnh layout và xuất bản ấn phẩm Infographic hoàn chỉnh.</div>
+                    
+                    <div class="evidence-box">
+                        <img src="assets/images/san_pham_bai5.jpg" alt="Sản phẩm Bài 5">
+                    </div>
+
+                    <a href="assets/docs/bai5.docx" class="btn-download hover-target" download><i class="fa-solid fa-download"></i> Tải Sản phẩm Bài 5 (bai5.docx)</a>
+                </div>
+            </section>
+
+            <section id="b6" class="page-section">
+                <h1 class="glitch" data-text="06. Cyber Ethics">06. Cyber Ethics</h1>
+                <div class="card-pro scroll-reveal">
+                    <h3><i class="fa-solid fa-user-shield"></i> Trách nhiệm & Liêm chính Học thuật AI</h3>
+                    
+                    <div class="rubric-bullet"><strong>Mục tiêu bài tập:</strong> Thiết lập ranh giới đạo đức trong kỷ nguyên số, hiểu rõ vấn đề bản quyền, tính minh bạch và rủi ro bảo mật khi làm việc cùng AI.</div>
+                    
+                    <div class="rubric-bullet"><strong>Bộ nguyên tắc cá nhân & Đề xuất giải pháp:</strong> Dựa trên quá trình học, em thiết lập nguyên tắc: <em>"AI là trợ lý, không phải tác giả"</em>. Tuyệt đối khai báo minh bạch tài nguyên trích dẫn từ AI và không nạp dữ liệu bảo mật lên các máy chủ công cộng. <br><br><strong>Giải pháp đề xuất cho thách thức Đạo đức:</strong> Để chống lại hành vi gian lận (AI-Plagiarism), các tổ chức giáo dục cần dịch chuyển phương pháp đánh giá từ "Chấm điểm thành phẩm cuối" sang "Đánh giá toàn bộ tư duy logic và quá trình làm việc" (như chính cách Portfolio này đang thực hiện), kết hợp với việc giáo dục nâng cao nhận thức liêm chính cho sinh viên.</div>
+                    
+                    <div class="evidence-box">
+                        <img src="assets/images/minh_chung_bai6.jpg" alt="Minh chứng Bài 6">
+                    </div>
+
+                    <a href="assets/docs/bai6.docx" class="btn-download hover-target" download><i class="fa-solid fa-download"></i> Tải Sản phẩm Bài 6 (bai6.docx)</a>
+                </div>
+            </section>
+
+            <section id="summary" class="page-section">
+                <h1 class="glitch" data-text="99. Compilation">99. Compilation</h1>
+                <div class="card-pro scroll-reveal">
+                    <h3><i class="fa-solid fa-check-double"></i> Đánh giá & Tổng kết Dự án</h3>
+                    
+                    <div class="rubric-bullet"><strong>Trải nghiệm & Cảm nhận cá nhân:</strong> Quá trình xây dựng Portfolio này thực sự là một cuộc "Refactoring" (Tái cấu trúc) đối với tư duy của em. Từ việc chỉ biết thao tác công nghệ theo bản năng, em đã rèn luyện được phong cách làm việc của một kỹ sư: logic, có cấu trúc, và kiểm soát rủi ro hệ thống.</div>
+                    
+                    <div class="rubric-bullet"><strong>Kiến thức & Kỹ năng quan trọng nhất:</strong> Sự hiểu biết sâu sắc về <em>Prompt Engineering</em> và tư duy <em>Quản trị dữ liệu (Data Management)</em>. Đây là hai trụ cột cốt lõi giúp em có thể ứng dụng trực tiếp vào việc học các môn chuyên ngành lập trình tại trường Đại học Công nghệ.</div>
+
+                    <div class="rubric-bullet"><strong>Điểm tâm đắc & Thách thức:</strong> <br>
+                    - <em>Tâm đắc:</em> Em tự hào nhất về việc tự tay code và tích hợp toàn bộ hiệu ứng UI/UX mượt mà cho Portfolio này, biến các bài báo cáo khô khan thành một ứng dụng Web sống động.<br>
+                    - <em>Thách thức:</em> Khó khăn lớn nhất là việc kiềm chế sự phụ thuộc vào AI. Đôi khi AI đưa ra đáp án quá nhanh, khiến em suýt bỏ qua việc suy luận logic tự nhiên. Giải pháp em rút ra là luôn dùng AI để "Review" (kiểm tra) lỗi, thay vì để nó "Generate" (sinh ra) ý tưởng thay não bộ con người.</div>
+
+                    <p style="text-align: right; margin-top: 2.5rem; font-family: 'Fira Code'; color: var(--primary); font-weight: bold;">> exit(0); // Compile Success. GPA expected: 10.0</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Custom Magnetic Cursor Logic
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorOutline = document.getElementById('cursor-outline');
+        const hoverTargets = document.querySelectorAll('.hover-target, .nav-link, .btn-theme');
+
+        window.addEventListener('mousemove', function (e) {
+            const posX = e.clientX;
+            const posY = e.clientY;
+            
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+            
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 250, fill: "forwards" });
+        });
+
+        hoverTargets.forEach(target => {
+            target.addEventListener('mouseenter', () => {
+                cursorOutline.style.width = '60px';
+                cursorOutline.style.height = '60px';
+                cursorOutline.style.backgroundColor = 'var(--primary-glow)';
+                cursorOutline.style.borderColor = 'transparent';
+            });
+            target.addEventListener('mouseleave', () => {
+                cursorOutline.style.width = '40px';
+                cursorOutline.style.height = '40px';
+                cursorOutline.style.backgroundColor = 'transparent';
+                cursorOutline.style.borderColor = 'var(--primary-glow)';
+            });
+        });
+
+        // Theme Toggle (Dark / Light Mode)
+        function switchTheme() {
+            const html = document.documentElement;
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            
+            const icon = document.getElementById('t-icon');
+            const text = document.getElementById('t-text');
+            
+            if (isDark) {
+                icon.className = 'fa-solid fa-moon';
+                text.innerText = 'Dark Mode';
+            } else {
+                icon.className = 'fa-solid fa-sun';
+                text.innerText = 'Light Mode';
+            }
+        }
+
+        // SPA Routing 
+        function routeTo(sectionId) {
+            document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            
+            const target = document.getElementById(sectionId);
+            if (target) target.classList.add('active');
+            
+            const activeBtn = Array.from(document.querySelectorAll('.nav-link')).find(l => l.getAttribute('onclick').includes(sectionId));
+            if (activeBtn) activeBtn.classList.add('active');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            setTimeout(() => {
+                initScrollReveal();
+                animateSkills();
+            }, 50);
+        }
+
+        // Skill Bar Animation
+        function animateSkills() {
+            const skillFills = document.querySelectorAll('.skill-fill');
+            skillFills.forEach(fill => {
+                fill.style.width = '0%';
+                setTimeout(() => {
+                    const width = fill.getAttribute('data-width');
+                    fill.style.width = width;
+                }, 300);
+            });
+        }
+
+        // SCROLL REVEAL (Intersection Observer)
+        function initScrollReveal() {
+            const reveals = document.querySelectorAll('.scroll-reveal');
+            const revealOnScroll = new IntersectionObserver(function(entries, observer) {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('reveal');
+                    observer.unobserve(entry.target);
+                });
+            }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+
+            reveals.forEach(reveal => {
+                reveal.classList.remove('reveal');
+                revealOnScroll.observe(reveal);
+            });
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            initScrollReveal();
+            animateSkills();
+        });
+    </script>
+</body>
+</html>
